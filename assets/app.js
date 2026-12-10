@@ -48,20 +48,28 @@ var fmt=function(n){return Math.round(n).toLocaleString('en-US')};
 var rd=function(a,b){return Math.floor((2*a+b)/(2*b))};
 var fLabor=function(g){return rd(Math.min(g,45800)*115*6,10000)+rd(g*25*6,100000)};
 var fHealth=function(g){return rd(g*517*6,100000)};
-var lv=document.getElementById('lvl'),famBtns=$('#fam button');
+var Y16={g:[30900, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800],l:[2271, 2338, 2448, 2558, 2668, 2807, 2947, 3087, 3227, 3367],h:[959, 986, 1033, 1079, 1126, 1185, 1244, 1303, 1362, 1421]};
+var lv=document.getElementById('lvl'),famBtns=$('#fam button'),yrBtns=$('#yr button'),YR='115';
+function lab(i){return YR==='116'?Y16.l[i]:fLabor(GR[i])}
+function hea(i){return YR==='116'?Y16.h[i]:fHealth(GR[i])}
+function grs(){return YR==='116'?Y16.g:GR}
 if(lv&&famBtns.length){
-  var tt={v:fLabor(GR[0])+fHealth(GR[0])+DUES};
+  var tt={v:lab(0)+hea(0)+DUES};
+  var fill=function(){var g=grs(),cur=Math.min(+lv.value||0,g.length-1);lv.innerHTML=g.map(function(x,i){return '<option value="'+i+'">第 '+(i+1)+' 級　'+fmt(x)+' 元</option>'}).join('');lv.value=cur;
+    $('details.lvt').forEach(function(d){d.hidden=d.getAttribute('data-y')!==YR})};
   var calc=function(){
-    var g=GR[+lv.value],fb=$('#fam button[aria-pressed="true"]')[0],n=fb?+fb.getAttribute('data-n'):0;
-    var l=fLabor(g),h=fHealth(g)*(n+1),total=l+h+DUES;
+    var i=+lv.value,fb=$('#fam button[aria-pressed="true"]')[0],n=fb?+fb.getAttribute('data-n'):0;
+    var d=YR==='116'?200:DUES,l=lab(i),h=hea(i)*(n+1),total=l+h+d;document.getElementById('du').textContent=fmt(d);
     document.getElementById('lf').textContent=fmt(l);document.getElementById('hc').textContent=n+1;document.getElementById('hf').textContent=fmt(h);
-    $('.lvt tbody tr').forEach(function(r){r.classList.toggle('on',+r.getAttribute('data-i')===+lv.value)});
+    $('.lvt:not([hidden]) tbody tr').forEach(function(r){r.classList.toggle('on',+r.getAttribute('data-i')===i)});
     if(HAS&&!REDUCE)gsap.to(tt,{v:total,duration:.5,ease:'power2.out',onUpdate:function(){document.getElementById('tt').textContent=fmt(tt.v)}});else document.getElementById('tt').textContent=fmt(total);
   };
   famBtns.forEach(function(b){b.addEventListener('click',function(){famBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});calc()})});
+  yrBtns.forEach(function(b){b.addEventListener('click',function(){yrBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});YR=b.getAttribute('data-y');fill();calc()})});
   lv.addEventListener('change',calc);
   $('.lvt tbody tr').forEach(function(r){r.addEventListener('click',function(){lv.value=r.getAttribute('data-i');calc()})});
 }
+
 
 /* 可展開的問答與消息（內容已寫在 HTML 裡，沒有 JavaScript 時是全部展開） */
 function wirePanel(btn,panel){
